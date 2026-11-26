@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations"><ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration><ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration></ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{10A5C91D-5DD4-4260-A240-7D481E156A38}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>DigitalTwin</RootNamespace>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)..\artifacts\obj-cpp\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformMinVersion>10.0.17763.0</WindowsTargetPlatformMinVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <WindowsAppSdkBootstrapInitialize>false</WindowsAppSdkBootstrapInitialize>
+    <WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
+    <WindowsAppSDKFrameworkPackageReference>false</WindowsAppSDKFrameworkPackageReference>
+    <AppxPackage>false</AppxPackage>
+    <CppWinRTOptimized>true</CppWinRTOptimized>
+    <CppWinRTRootNamespaceAutoMerge>true</CppWinRTRootNamespaceAutoMerge>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)' == 'Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)' != 'Debug'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props" />
+  <Import Project="..\packages\Microsoft.WindowsAppSDK.1.7.250909003\build\native\Microsoft.WindowsAppSDK.props" />
+  <Import Project="..\Native\OpenCV.props" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildThisFileDirectory)..\artifacts\bin\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\artifacts\obj-cpp\$(MSBuildProjectName)\$(Configuration)\</IntDir>
+    <TargetName>DigitalTwinIndustrialAutomationPlatform.NativeWinUI</TargetName>
+    <GenerateManifest>true</GenerateManifest>
+    <EmbedManifest>true</EmbedManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;UNICODE;_UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\Native\include;$(ProjectDir)..\Core;$(ProjectDir)..\ThirdParty;$(ProjectDir)..\Native\third_party\ultralytics\OpenCV-DNN;$(ProjectDir)..\Native\third_party\ultralytics\common;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 /bigobj %(AdditionalOptions)</AdditionalOptions>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <RuntimeLibrary Condition="'$(Configuration)' == 'Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)' != 'Debug'">MultiThreadedDLL</RuntimeLibrary>
+      <Optimization Condition="'$(Configuration)' == 'Debug'">Disabled</Optimization>
+      <Optimization Condition="'$(Configuration)' != 'Debug'">MaxSpeed</Optimization>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>ole32.lib;oleaut32.lib;shell32.lib;uuid.lib;strmiids.lib;setupapi.lib;ws2_32.lib;bcrypt.lib;advapi32.lib;windowsapp.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="MainWindow.cpp" />
+    <ClCompile Include="MainWindow.Layout.cpp" />
+    <ClCompile Include="MainWindow.Actions.cpp" />
+    <ClCompile Include="MainWindow.Devices.cpp" />
+    <ClCompile Include="MainWindow.Smoke.cpp" />
+    <ClCompile Include="MainWindow.Features.cpp" />
+    <ClInclude Include="MainWindow.h" />
+    <ClInclude Include="pch.h" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="..\Native\DigitalTwin.Vision.Native.vcxproj"><Project>{E4AAFE64-2EF6-4783-92DA-6492C2A42455}</Project></ProjectReference></ItemGroup>
+  <ItemGroup><Manifest Include="app.manifest" /><ResourceCompile Include="resources.rc" /><None Include="Assets\PlatformIcon.ico"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None>
+    <Reference Include="..\packages\Microsoft.Web.WebView2.1.0.2903.40\lib\Microsoft.Web.WebView2.Core.winmd"><Private>false</Private></Reference></ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="..\packages\Microsoft.WindowsAppSDK.1.7.250909003\build\native\Microsoft.WindowsAppSDK.targets" />
+  <Import Project="..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets" />
+  <!-- SDK 1.7 包声明了一个实际未附带的 AI 元数据文件；本应用仅使用 UI 和桌面 API。 -->
+  <ItemGroup><Reference Remove="..\packages\Microsoft.WindowsAppSDK.1.7.250909003\lib\uap10.0\Microsoft.Windows.AI.Foundation.winmd" /></ItemGroup>
+  <!-- 该 SDK 的自包含清单生成会重复执行初始化目标，显式声明一次原生初始化源文件。 -->
+  <Target Name="WindowsAppRuntimeAutoInitializer" />
+  <Target Name="GenerateUndockedRegFreeWinRTCpp" />
+  <ItemGroup><ClCompile Include="..\packages\Microsoft.WindowsAppSDK.1.7.250909003\include\WindowsAppRuntimeAutoInitializer.cpp">
+    <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    <PreprocessorDefinitions>MICROSOFT_WINDOWSAPPSDK_AUTOINITIALIZE_UNDOCKEDREGFREEWINRT;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+  </ClCompile>
+  <ClCompile Include="..\packages\Microsoft.WindowsAppSDK.1.7.250909003\include\UndockedRegFreeWinRT-AutoInitializer.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+  </ItemGroup>
+  <Target Name="CopyOpenCvRuntime" AfterTargets="Build" Condition="'$(ConfigurationType)' == 'Application'">
+    <ItemGroup>
+      <OpenCvRuntime Include="$(OpenCvRoot)\build\x64\vc16\bin\opencv_world500$(OpenCvSuffix).dll" />
+      <OpenCvRuntime Include="$(OpenCvRoot)\build\x64\vc16\bin\opencv_videoio_ffmpeg500_64.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(OpenCvRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyYoloModels" AfterTargets="Build">
+    <ItemGroup><YoloModels Include="$(ProjectDir)..\models\*" /></ItemGroup>
+    <Copy SourceFiles="@(YoloModels)" DestinationFolder="$(OutDir)models" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

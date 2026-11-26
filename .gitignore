@@ -1,0 +1,6 @@
+.vs/
+artifacts/
+packages/
+**/Generated Files/
+*.vcxproj.user
+/models/.export-config/

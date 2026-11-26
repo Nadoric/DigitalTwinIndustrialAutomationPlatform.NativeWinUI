@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+    <title>数字孪生工业自动化平台</title>
+    <defs>
+        <linearGradient id="base" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0" stop-color="#243667" />
+            <stop offset=".6" stop-color="#101A37" />
+            <stop offset="1" stop-color="#080E22" />
+        </linearGradient>
+        <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0" stop-color="#6E9ADD" />
+            <stop offset="1" stop-color="#293A68" />
+        </linearGradient>
+        <linearGradient id="physicalTop" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0" stop-color="#F0FDFF" />
+            <stop offset="1" stop-color="#62E4FF" />
+        </linearGradient>
+        <linearGradient id="physicalLeft" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0" stop-color="#46D5FF" />
+            <stop offset="1" stop-color="#1B77E3" />
+        </linearGradient>
+        <linearGradient id="physicalRight" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0" stop-color="#1981DF" />
+            <stop offset="1" stop-color="#274BAD" />
+        </linearGradient>
+        <linearGradient id="digitalLine" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+            <stop offset="0" stop-color="#DAE7FF" />
+            <stop offset="1" stop-color="#9B8BFF" />
+        </linearGradient>
+    </defs>
+
+    <rect x="7" y="7" width="242" height="242" rx="53" fill="url(#base)" />
+    <rect x="9" y="9" width="238" height="238" rx="51" fill="none" stroke="url(#rim)" stroke-width="4" />
+
+    <!-- 角落走线给实体与数字镜像留出足够的留白。 -->
+    <g fill="none" stroke="#567DB4" stroke-width="4" stroke-linecap="round" opacity=".65">
+        <path d="M35 87V66L55 46H92" />
+        <path d="M165 210H199L219 190V161" />
+    </g>
+    <circle cx="92" cy="46" r="4" fill="#63CEFF" />
+    <circle cx="165" cy="210" r="4" fill="#989FFF" />
+
+    <!-- 数字镜像：半透明的紫蓝线框。 -->
+    <g stroke="url(#digitalLine)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M164 41 211 68V115L164 142 117 115V68Z" fill="#253365" />
+        <path d="M164 41 211 68 164 95 117 68Z" fill="#3B4F88" />
+        <path d="M164 95V142" stroke="#B9B2FF" />
+    </g>
+
+    <!-- 实体：亮青顶面与深蓝侧面在小尺寸下仍易于区分。 -->
+    <g stroke="#101D42" stroke-width="6" stroke-linejoin="round">
+        <path d="M87 97 141 128V179L87 210 33 179V128Z" fill="url(#physicalLeft)" />
+        <path d="M87 159 141 128V179L87 210Z" fill="url(#physicalRight)" />
+        <path d="M87 97 141 128 87 159 33 128Z" fill="url(#physicalTop)" />
+    </g>
+
+    <path d="M118 165 165 137" fill="none" stroke="#121D3D" stroke-width="17" stroke-linecap="round" />
+    <path d="M118 165 165 137" fill="none" stroke="#9FF4FF" stroke-width="8" stroke-linecap="round" />
+    <circle cx="118" cy="165" r="7" fill="#C5FAFF" />
+    <circle cx="165" cy="137" r="7" fill="#D5CDFF" />
+</svg>
