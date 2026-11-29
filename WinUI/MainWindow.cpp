@@ -2,6 +2,7 @@
 
 #include <microsoft.ui.xaml.window.h>
 #include <robuffer.h>
+#include <winrt/Microsoft.UI.Input.h>
 #include <opencv2/imgproc.hpp>
 #include <algorithm>
 #include <cmath>
@@ -51,9 +52,25 @@ namespace DigitalTwin::UI
 
     HWND MainWindow::Handle() const
     {
+        return NativeHandle(window_);
+    }
+
+    HWND MainWindow::NativeHandle(const Window& window)
+    {
         HWND handle = nullptr;
-        winrt::check_hresult(window_.as<IWindowNative>()->get_WindowHandle(&handle));
+        winrt::check_hresult(window.as<IWindowNative>()->get_WindowHandle(&handle));
         return handle;
+    }
+
+    void MainWindow::SetWindowIcon(const Window& window)
+    {
+        wchar_t executable[MAX_PATH] = {};
+        GetModuleFileNameW(nullptr, executable, MAX_PATH);
+        const auto icon = fs::path(executable).parent_path() / L"Assets" / L"PlatformIcon.ico";
+        if (fs::exists(icon))
+        {
+            window.AppWindow().SetIcon(icon.wstring());
+        }
     }
 
     void MainWindow::Initialize()
@@ -63,16 +80,10 @@ namespace DigitalTwin::UI
         window_.SystemBackdrop(DesktopAcrylicBackdrop());
         dispatcher_ = window_.DispatcherQueue();
         window_.Title(L"数字孪生工业自动化平台");
+        StyleTitleBar(window_);
         window_.AppWindow().Resize({1560, 980});
-        wchar_t executable[MAX_PATH] = {};
-        GetModuleFileNameW(nullptr, executable, MAX_PATH);
-        const auto icon = fs::path(executable).parent_path() / L"Assets" / L"PlatformIcon.ico";
-        if (fs::exists(icon))
-        {
-            window_.AppWindow().SetIcon(icon.wstring());
-        }
+        SetWindowIcon(window_);
         BuildLayout();
-        root_.RequestedTheme(ElementTheme::Light);
         window_.Content(root_);
         LoadRecipeFields();
         SyncThreshold();
@@ -265,10 +276,21 @@ namespace DigitalTwin::UI
         try
         {
             ContentDialog dialog;
-            dialog.XamlRoot(root_.XamlRoot());
-            dialog.Title(winrt::box_value(title));
+            auto host = root_.XamlRoot();
+            if (imageToolWindow_ && GetForegroundWindow() == NativeHandle(imageToolWindow_))
+            {
+                if (const auto content = imageToolWindow_.Content(); content && content.XamlRoot())
+                {
+                    host = content.XamlRoot();
+                }
+            }
+            dialog.XamlRoot(host);
+            dialog.Title(PopupHeading(title, Symbol::Important));
             dialog.CloseButtonText(L"知道了");
-            dialog.Content(Text(message));
+            StyleOperationDialog(dialog);
+            auto details = Scroll(Text(message));
+            details.MaxHeight(280);
+            dialog.Content(details);
             co_await dialog.ShowAsync();
         }
         catch (const winrt::hresult_error& error)
@@ -286,6 +308,7 @@ namespace DigitalTwin::UI
             co_return;
         }
         closing_ = true;
+        CloseImageToolWindow();
         thresholdTimer_.Stop();
         statusTimer_.Stop();
         deviceThread_.request_stop();
@@ -333,13 +356,14 @@ namespace DigitalTwin::UI
     void MainWindow::UpdateUi()
     {
         const bool idle = !busy_ && !closing_ && !previewing_ && !automatic_;
+        const bool connected = robot_.IsConnected();
         for (const auto& control : staticControls_)
         {
             control.IsEnabled(idle);
         }
         for (const auto& control : robotControls_)
         {
-            control.IsEnabled(idle && !robot_.IsConnected());
+            control.IsEnabled(idle && !connected);
         }
         for (const auto& control : runControls_)
         {
@@ -351,45 +375,42 @@ namespace DigitalTwin::UI
             editor.IsEnabled(idle);
         }
         historyView_.IsEnabled(!busy_ && !closing_);
-        featureChecks_.at("UseTwinSimulation").IsEnabled(idle && !robot_.IsConnected());
+        featureChecks_.at("UseTwinSimulation").IsEnabled(idle && !connected);
         startPreview_.IsEnabled(idle);
         stopPreview_.IsEnabled(!busy_ && !closing_ && previewing_);
         sample_.IsEnabled(!busy_ && !closing_ && previewing_ && !latestFrame_.empty());
         saveProduct_.IsEnabled(idle && measurement_ && measurement_->IsSingleTarget());
-        connectRobot_.IsEnabled(idle && !robot_.IsConnected());
-        disconnectRobot_.IsEnabled(!busy_ && !closing_ && robot_.IsConnected());
+        connectRobot_.IsEnabled(idle && !connected);
+        disconnectRobot_.IsEnabled(!busy_ && !closing_ && connected);
         autoStart_.IsEnabled(
-            !busy_ && !closing_ && !automatic_ && robot_.IsConnected() && !products_.empty()
-            && !workflowFault_
+            !busy_ && !closing_ && !automatic_ && connected && !products_.empty() && !workflowFault_
         );
         autoStop_.IsEnabled(!busy_ && !closing_ && automatic_);
-        activity_.Text(
-            automatic_    ? L"自动识别中"
-            : previewing_ ? L"实时预览"
-            : busy_       ? L"处理中"
-                          : L"就绪"
-        );
         robotState_.Text(
-            robot_.IsConnected()
+            connected
                 ? (robot_.ExecutionDomain() == "TwinSimulation" ? L"独立三维沙盘已连接 · 仅仿真"
                                                                 : L"机器人 TCP 已连接")
                 : (featureChecks_.at("UseTwinSimulation").IsChecked().Value() ? L"沙盘未连接"
                                                                               : L"机器人未连接")
         );
         const auto remote = robot_.RemoteState();
-        if (robot_.IsConnected() && !remote.is_null())
+        bool remoteAlarm = false;
+        if (connected && !remote.is_null())
         {
+            const auto alarm = remote.value("alarm", std::string());
+            const bool emergency = remote.value("emergencyStopped", false);
+            remoteAlarm = emergency || !alarm.empty();
             twinState_.Text(
                 L"沙盘：" + std::wstring(remote.value("liveMode", false) ? L"跟随平台" : L"未跟随")
                 + (remote.value("paused", false) ? L" · 已暂停" : L" · 运行中")
-                + (remote.value("emergencyStopped", false) ? L" · 急停" : L"") + L" · 在途 "
+                + (emergency ? L" · 急停" : L"") + L" · 在途 "
                 + std::to_wstring(remote.value("inFlight", 0)) + L" · 仿真完成 "
                 + std::to_wstring(remote.value("sorted", 0)) + L" · 仓位 " + L"A "
                 + std::to_wstring(remote.at("bins").at(0).get<int>()) + L" / B "
                 + std::to_wstring(remote.at("bins").at(1).get<int>()) + L" / C "
                 + std::to_wstring(remote.at("bins").at(2).get<int>()) + L" · 机械臂 "
                 + std::to_wstring(static_cast<int>(remote.value("robotProgress", 0.0) * 100)) + L"%"
-                + L" · " + Wide(remote.value("alarm", std::string()))
+                + (alarm.empty() ? L"" : L" · " + Wide(alarm))
             );
         }
         else
@@ -402,11 +423,18 @@ namespace DigitalTwin::UI
         workflowText_.Visibility(
             workflowText_.Text().empty() ? Visibility::Collapsed : Visibility::Visible
         );
-        libraryState_.Text(
-            std::to_wstring(products_.size()) + L" 个产品类 · " + std::to_wstring(files_.size())
-            + L" 张图像 · " + std::to_wstring(sampleCount_) + L" 次采样 · "
-            + std::to_wstring(sentCount_) + L" 件已提交"
+        activity_.Text(
+            workflowFault_ || remoteAlarm ? L"待处理"
+            : busy_                       ? L"处理中"
+            : automatic_                  ? L"自动识别中"
+            : previewing_                 ? L"实时预览"
+                                          : L"就绪"
         );
+        UpdateStatusColors(connected, remoteAlarm);
+        overviewValues_[0].Text(std::to_wstring(products_.size()));
+        overviewValues_[1].Text(std::to_wstring(files_.size()));
+        overviewValues_[2].Text(std::to_wstring(sampleCount_));
+        overviewValues_[3].Text(std::to_wstring(sentCount_));
     }
 
     void MainWindow::InvalidateTraining()
@@ -424,6 +452,8 @@ namespace DigitalTwin::UI
         sourceName_ = std::move(name);
         operation_ = Operation::Original;
         InvalidateTraining();
+        fit_ = true;
+        previewScroll_.ChangeView(0.0, 0.0, 1.0f, true);
         ShowImage(source_);
     }
 
@@ -433,7 +463,7 @@ namespace DigitalTwin::UI
         {
             display_.release();
             previewImage_.Source(nullptr);
-            emptyImage_.Visibility(Visibility::Visible);
+            emptyPreview_.Visibility(Visibility::Visible);
             return;
         }
         display_ = image.clone();
@@ -469,7 +499,7 @@ namespace DigitalTwin::UI
         std::memcpy(destination, bgra.data, bgra.total() * bgra.elemSize());
         bitmap.Invalidate();
         previewImage_.Source(bitmap);
-        emptyImage_.Visibility(Visibility::Collapsed);
+        emptyPreview_.Visibility(Visibility::Collapsed);
         sourceText_.Text(
             sourceName_ + L" · " + std::to_wstring(image.cols) + L" × "
             + std::to_wstring(image.rows) + L" · " + std::to_wstring(image.channels()) + L" 通道"
@@ -495,11 +525,69 @@ namespace DigitalTwin::UI
         previewImage_.Height(std::max(1.0, display_.rows * scale));
     }
 
+    void MainWindow::ZoomImageAtPointer(
+        const winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs& args
+    )
+    {
+        if (display_.empty())
+        {
+            return;
+        }
+        const auto pointer = args.GetCurrentPoint(previewScroll_);
+        const auto properties = pointer.Properties();
+        const auto delta = properties.MouseWheelDelta();
+        if (delta == 0 || properties.IsHorizontalMouseWheel())
+        {
+            return;
+        }
+        const double width = previewScroll_.ViewportWidth();
+        const double height = previewScroll_.ViewportHeight();
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+        args.Handled(true);
+
+        const float currentZoom = previewScroll_.ZoomFactor();
+        const auto steps = static_cast<double>(delta) / WHEEL_DELTA;
+        const auto targetZoom = static_cast<float>(std::clamp(
+            currentZoom * std::pow(1.18, steps),
+            static_cast<double>(previewScroll_.MinZoomFactor()),
+            static_cast<double>(previewScroll_.MaxZoomFactor())
+        ));
+        if (targetZoom == currentZoom)
+        {
+            return;
+        }
+
+        // 图片比视口小时居中，计算锚点时要扣除两侧的留白。
+        const auto zoomOffset =
+            [currentZoom,
+             targetZoom](double position, double offset, double extent, double viewport)
+        {
+            const double oldMargin = std::max(0.0, (viewport - extent * currentZoom) / 2);
+            const double anchor =
+                std::clamp((position + offset - oldMargin) / currentZoom, 0.0, extent);
+            const double newExtent = extent * targetZoom;
+            return std::clamp(
+                anchor * targetZoom - position, 0.0, std::max(0.0, newExtent - viewport)
+            );
+        };
+        const auto position = pointer.Position();
+        const auto x = zoomOffset(
+            position.X, previewScroll_.HorizontalOffset(), previewImage_.ActualWidth(), width
+        );
+        const auto y = zoomOffset(
+            position.Y, previewScroll_.VerticalOffset(), previewImage_.ActualHeight(), height
+        );
+        previewScroll_.ChangeView(x, y, targetZoom, true);
+    }
+
     void MainWindow::SetFit(bool fit)
     {
         fit_ = fit;
-        previewScroll_.ChangeView(nullptr, nullptr, 1.0f);
         UpdateImageSize();
+        previewScroll_.ChangeView(0.0, 0.0, 1.0f, true);
     }
 
     void MainWindow::ProcessImage(Operation operation)

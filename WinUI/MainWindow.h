@@ -2,6 +2,8 @@
 
 #include "pch.h"
 
+#include <array>
+
 namespace DigitalTwin::UI
 {
     using namespace winrt::Microsoft::UI::Xaml;
@@ -14,7 +16,8 @@ namespace DigitalTwin::UI
     {
         Standard,
         Primary,
-        Tool
+        Tool,
+        Stop
     };
 
     class MainWindow : public std::enable_shared_from_this<MainWindow>
@@ -27,6 +30,8 @@ namespace DigitalTwin::UI
 
       private:
         Window window_{nullptr};
+        Window imageToolWindow_{nullptr};
+        FrameworkElement yoloToolBody_{nullptr};
         Grid root_{nullptr};
         Grid pageHost_{nullptr};
         NavigationView navigation_{nullptr};
@@ -38,12 +43,15 @@ namespace DigitalTwin::UI
         TextBlock activity_;
         TextBlock sourceText_;
         TextBlock measurementText_;
-        TextBlock libraryState_;
+        std::array<TextBlock, 4> overviewValues_;
         TextBlock robotState_;
-        TextBlock emptyImage_;
+        Border activityLamp_;
+        Border robotLamp_;
+        StackPanel emptyPreview_;
         TextBlock productDetails_;
         Image previewImage_;
         ScrollViewer previewScroll_;
+        Primitives::ToggleButton imageFocusToggle_;
         ListView productsView_;
         ListView filesView_;
         ListView runsView_;
@@ -146,11 +154,22 @@ namespace DigitalTwin::UI
         bool syncingFeatures_ = false;
         std::unique_ptr<TelemetryPublisher> telemetry_;
         HWND Handle() const;
+        static HWND NativeHandle(const Window& window);
+        static void SetWindowIcon(const Window& window);
 
         static TextBlock Text(const std::wstring& value, double size = 14);
+        static void StyleTitleBar(const Window& window);
+        static void StyleOperationDialog(const ContentDialog& dialog);
+        void UpdateStatusColors(bool connected, bool remoteAlarm);
         static StackPanel Panel(bool horizontal = false);
         static ScrollViewer Scroll(const UIElement& content, bool horizontal = false);
         static Border Card(const UIElement& content);
+        static StackPanel PopupHeading(const std::wstring& title, Symbol symbol);
+        static ScrollViewer ImageToolBody(const UIElement& content);
+        void ShowImageToolWindow(const std::wstring& title, const UIElement& body, int width);
+        void CloseImageToolWindow();
+        void OpenYoloTool();
+        void StyleWorkspaceAction(const Button& button);
         static Grid ResponsivePair(
             const FrameworkElement& first,
             const FrameworkElement& second,
@@ -159,7 +178,9 @@ namespace DigitalTwin::UI
             GridLength secondWidth,
             bool fillHeight = false
         );
-        Button SettingsButton(const wchar_t* title, const UIElement& content, double width);
+        Button SettingsButton(
+            const wchar_t* title, const UIElement& content, double width, Symbol symbol
+        );
         Button Command(
             const std::wstring& title,
             std::function<void()> action,
@@ -197,6 +218,7 @@ namespace DigitalTwin::UI
         void LoadModelFields(const std::string& prefix, const Json& settings);
         void LoadFeatureSettings();
         void RunYolo();
+        void RunYolo(const Json& model);
         void ApplyYolo();
         void ExportYolo();
         void ApplyAutomation();
@@ -207,7 +229,7 @@ namespace DigitalTwin::UI
         void ShowHistoryItem();
         void ExportHistory(bool zip);
         void SaveHistoryPolicy();
-        fs::path PickDataFile(const wchar_t* title, const wchar_t* filter);
+        fs::path PickDataFile(const wchar_t* title, const wchar_t* filter, bool inToolWindow);
         void Navigate(const std::wstring& page);
         void RegisterShortcuts();
         void UpdateUi();
@@ -221,6 +243,9 @@ namespace DigitalTwin::UI
         void SetSource(cv::Mat image, std::wstring name);
         void ShowImage(const cv::Mat& image);
         void UpdateImageSize();
+        void ZoomImageAtPointer(
+            const winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs& args
+        );
         void SetFit(bool fit);
         void InvalidateTraining();
         void ProcessImage(Operation operation);

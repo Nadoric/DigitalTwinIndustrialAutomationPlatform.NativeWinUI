@@ -126,7 +126,9 @@ namespace DigitalTwin::UI
         return box;
     }
 
-    fs::path MainWindow::PickDataFile(const wchar_t* title, const wchar_t* filter)
+    fs::path MainWindow::PickDataFile(
+        const wchar_t* title, const wchar_t* filter, bool inToolWindow
+    )
     {
         winrt::com_ptr<IFileOpenDialog> dialog;
         winrt::check_hresult(CoCreateInstance(
@@ -135,7 +137,9 @@ namespace DigitalTwin::UI
         winrt::check_hresult(dialog->SetTitle(title));
         const COMDLG_FILTERSPEC formats[] = {{title, filter}};
         winrt::check_hresult(dialog->SetFileTypes(1, formats));
-        const auto status = dialog->Show(Handle());
+        const auto owner =
+            inToolWindow && imageToolWindow_ ? NativeHandle(imageToolWindow_) : Handle();
+        const auto status = dialog->Show(owner);
         if (status == HRESULT_FROM_WIN32(ERROR_CANCELLED))
         {
             return {};
@@ -158,7 +162,7 @@ namespace DigitalTwin::UI
             L"选择模型",
             [this, prefix]
             {
-                const auto path = PickDataFile(L"选择 ONNX 模型", L"*.onnx");
+                const auto path = PickDataFile(L"选择 ONNX 模型", L"*.onnx", prefix == "popup");
                 if (!path.empty())
                 {
                     featureText_.at(prefix + ".ModelPath").Text(path.wstring());
@@ -177,7 +181,7 @@ namespace DigitalTwin::UI
             L"选择类别表",
             [this, prefix]
             {
-                const auto path = PickDataFile(L"选择类别表", L"*.txt;*.names");
+                const auto path = PickDataFile(L"选择类别表", L"*.txt;*.names", prefix == "popup");
                 if (!path.empty())
                 {
                     featureText_.at(prefix + ".LabelsPath").Text(path.wstring());
@@ -324,6 +328,41 @@ namespace DigitalTwin::UI
             settings, Card(results), 840, {3, GridUnitType::Star}, {2, GridUnitType::Star}
         ));
         return Scroll(panel);
+    }
+
+    void MainWindow::OpenYoloTool()
+    {
+        const auto title = L"YOLO 识别参数";
+        const bool alreadyOpen =
+            yoloToolBody_ && imageToolWindow_ && imageToolWindow_.Content() == yoloToolBody_;
+        if (!yoloToolBody_)
+        {
+            auto editor = Panel();
+            editor.Children().Append(PopupHeading(title, Symbol::ViewAll));
+            BuildModelFields(editor, "popup");
+            editor.Children().Append(Command(
+                L"运行 YOLO 识别",
+                [this]
+                {
+                    if (source_.empty())
+                    {
+                        throw std::invalid_argument("请先在工作区打开图像或采样");
+                    }
+                    const auto model = ReadModelFields("popup");
+                    ValidateYoloModel(model);
+                    CloseImageToolWindow();
+                    RunYolo(model);
+                },
+                true,
+                CommandAppearance::Primary
+            ));
+            yoloToolBody_ = ImageToolBody(editor);
+        }
+        if (!alreadyOpen)
+        {
+            LoadModelFields("popup", manualYolo_);
+        }
+        ShowImageToolWindow(title, yoloToolBody_, 520);
     }
 
     FrameworkElement MainWindow::BuildExecutionOptions(const UIElement& connectionFields)
@@ -558,6 +597,7 @@ namespace DigitalTwin::UI
     FrameworkElement MainWindow::BuildContinuous()
     {
         auto panel = Panel();
+        panel.Margin({9, 6, 0, 0});
         panel.Children().Append(Text(L"区域内目标与轨迹", 18));
         panel.Children().Append(Text(L"当前目标的轨迹编号仅在本次运行有效，业务件编号独立记录。"));
         continuousResults_.MaxHeight(360);
@@ -880,11 +920,15 @@ namespace DigitalTwin::UI
 
     void MainWindow::RunYolo()
     {
+        RunYolo(manualYolo_);
+    }
+
+    void MainWindow::RunYolo(const Json& model)
+    {
         if (!CanProcess())
         {
             return;
         }
-        const auto model = manualYolo_;
         const auto image = source_;
         const auto sourceName = sourceName_;
         auto result = std::make_shared<YoloResult>();

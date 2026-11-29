@@ -217,9 +217,9 @@ namespace DigitalTwin::UI
             },
             [this, image, path]
             {
+                NavigateFeature(L"workspace");
                 SetSource(std::move(*image), path.wstring());
                 status_.Text(L"图像已加载");
-                NavigateFeature(L"workspace");
             }
         );
     }
@@ -765,6 +765,7 @@ namespace DigitalTwin::UI
             [this]
             {
                 NavigateFeature(L"workspace");
+                imageFocusToggle_.IsChecked(false);
                 workspaceTabs_.SelectedIndex(1);
                 search_.Focus(FocusState::Programmatic);
             });
