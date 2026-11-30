@@ -10,49 +10,21 @@ namespace DigitalTwin::UI
     {
         using winrt::Windows::UI::Color;
 
-        constexpr Color Base{255, 12, 19, 29};
-        constexpr Color Recess{255, 14, 25, 36};
-        constexpr Color PanelSurface{255, 24, 37, 51};
-        constexpr Color PanelRim{255, 59, 87, 109};
-        constexpr Color PanelEdge{255, 49, 72, 92};
-        constexpr Color Ink{255, 226, 237, 247};
-        constexpr Color Muted{255, 168, 188, 207};
-        constexpr Color Signal{255, 111, 226, 238};
-        constexpr Color Online{255, 125, 224, 177};
-        constexpr Color Warning{255, 255, 205, 123};
-        constexpr Color Alarm{255, 255, 160, 157};
-        constexpr Color PrimaryInk{255, 7, 29, 40};
-        constexpr Color PrimaryTop{255, 111, 231, 240};
-        constexpr Color PrimaryBottom{255, 52, 182, 212};
-        constexpr Color PrimaryEdge{255, 138, 231, 240};
-        constexpr Color PrimaryHover{255, 136, 237, 243};
-        constexpr Color PrimaryPressed{255, 55, 172, 194};
-
-        AcrylicBrush PanelGlass()
-        {
-            AcrylicBrush brush;
-            brush.TintColor({255, 26, 42, 57});
-            brush.TintOpacity(.72);
-            brush.TintLuminosityOpacity(.28);
-            brush.FallbackColor(PanelSurface);
-            return brush;
-        }
-
-        LinearGradientBrush Gradient(Color start, Color end)
-        {
-            LinearGradientBrush brush;
-            brush.StartPoint({0, 0});
-            brush.EndPoint({1, 1});
-            GradientStop first;
-            first.Color(start);
-            first.Offset(0);
-            GradientStop last;
-            last.Color(end);
-            last.Offset(1);
-            brush.GradientStops().Append(first);
-            brush.GradientStops().Append(last);
-            return brush;
-        }
+        constexpr Color Base{255, 240, 242, 246};
+        constexpr Color Recess{255, 239, 242, 248};
+        constexpr Color PanelSurface{255, 252, 252, 254};
+        constexpr Color PanelEdge{255, 223, 228, 238};
+        constexpr Color PreviewSurface{255, 233, 237, 244};
+        constexpr Color PrimaryContainer{255, 228, 236, 253};
+        constexpr Color Ink{255, 32, 41, 57};
+        constexpr Color Muted{255, 84, 96, 115};
+        constexpr Color Signal{255, 36, 93, 209};
+        constexpr Color Online{255, 34, 108, 76};
+        constexpr Color Warning{255, 130, 78, 9};
+        constexpr Color Alarm{255, 153, 44, 55};
+        constexpr Color PrimaryInk{255, 255, 255, 255};
+        constexpr Color PrimaryHover{255, 30, 80, 186};
+        constexpr Color PrimaryPressed{255, 28, 67, 150};
 
         Border RecessFrame(const UIElement& child)
         {
@@ -60,7 +32,7 @@ namespace DigitalTwin::UI
             frame.Background(SolidColorBrush(Recess));
             frame.BorderBrush(SolidColorBrush(PanelEdge));
             frame.BorderThickness({1, 1, 1, 1});
-            frame.CornerRadius({7, 7, 7, 7});
+            frame.CornerRadius({12, 12, 12, 12});
             frame.Child(child);
             return frame;
         }
@@ -100,84 +72,92 @@ namespace DigitalTwin::UI
             }
         }
 
-        ResourceDictionary ConsoleResources()
+        ResourceDictionary MaterialResources()
         {
             // 使用 WinUI 原有控件模板，保留键盘焦点、悬停、按下和禁用状态。
-            return Markup::XamlReader::Load(LR"glass(
+            return Markup::XamlReader::Load(LR"material(
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Color x:Key="SystemAccentColor">#4AD9E8</Color>
-    <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#4AD9E8" />
-    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#4AD9E8" />
-    <SolidColorBrush x:Key="ButtonBackground" Color="#202F40" />
-    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#2B4155" />
-    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#172736" />
-    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#16212D" />
-    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3A5064" />
-    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#5C8B9D" />
-    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#477487" />
-    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#293949" />
-    <SolidColorBrush x:Key="ButtonForeground" Color="#E2EDF7" />
-    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#F4FAFF" />
-    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#A7EAF1" />
-    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#8494A5" />
-    <SolidColorBrush x:Key="TextControlBackground" Color="#0F1B27" />
-    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#1B2E3D" />
-    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#101E2B" />
-    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#3A5064" />
-    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#64869E" />
-    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#4AD9E8" />
-    <SolidColorBrush x:Key="TextControlForeground" Color="#E2EDF7" />
-    <SolidColorBrush x:Key="ComboBoxBackground" Color="#152432" />
-    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#24394A" />
-    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#3A5064" />
+    <Color x:Key="SystemAccentColor">#245DD1</Color>
+    <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#245DD1" />
+    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#245DD1" />
+    <SolidColorBrush x:Key="ButtonBackground" Color="#E9EDF5" />
+    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#DDE6F6" />
+    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#D4DFF3" />
+    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#EEF0F4" />
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#E3E7F0" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#CEDAF1" />
+    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#C0CFEC" />
+    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#EBEDF2" />
+    <SolidColorBrush x:Key="ButtonForeground" Color="#202939" />
+    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#1B4AA4" />
+    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#1A3E85" />
+    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#707989" />
+    <SolidColorBrush x:Key="TextControlBackground" Color="#F8F9FC" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#EFF3FA" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#CCD4E1" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#9EAFCD" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#245DD1" />
+    <SolidColorBrush x:Key="TextControlForeground" Color="#202939" />
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="#F8F9FC" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#EDF2FB" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#CCD4E1" />
     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
-    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#101925" />
-    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#101925" />
-    <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#193445" />
-    <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#244557" />
+    <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#E8ECF3" />
+    <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#E8ECF3" />
+    <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#DDE7FC" />
+    <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#D2E0F9" />
     <SolidColorBrush x:Key="TabViewBackground" Color="Transparent" />
     <SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="Transparent" />
-    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#263A4D" />
-    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPointerOver" Color="#1D2E3F" />
-    <SolidColorBrush x:Key="TabViewItemHeaderForeground" Color="#AABCD0" />
-    <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelected" Color="#82E8F2" />
+    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#DEE8FB" />
+    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPointerOver" Color="#EDF1F9" />
+    <SolidColorBrush x:Key="TabViewItemHeaderForeground" Color="#546073" />
+    <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelected" Color="#203F7A" />
     <SolidColorBrush x:Key="TabViewItemHeaderBorderBrush" Color="Transparent" />
-    <SolidColorBrush x:Key="TabViewItemHeaderBorderBrushSelected" Color="#36566E" />
-    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#74E5EF" />
-    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#2BB9C8" />
-    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#081923" />
-    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#4AD9E8" />
-    <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#A5F3FA" />
-    <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#1C2D3D" />
-    <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
-    <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
-    <Style x:Key="ConsoleButtonStyle" TargetType="Button">
+    <SolidColorBrush x:Key="TabViewItemHeaderBorderBrushSelected" Color="#D7E1F6" />
+    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#1E50BA" />
+    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#1C4396" />
+    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#245DD1" />
+    <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#203F7A" />
+    <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="#DDE4EF" />
+    <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#202939" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#FCFCFE" />
+    <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="#FCFCFE" />
+    <SolidColorBrush x:Key="FlyoutPresenterBorderBrush" Color="#DFE4EE" />
+    <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#EDF1F9" />
+    <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#DEE8FB" />
+    <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#D2E0F9" />
+    <CornerRadius x:Key="ControlCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">18</CornerRadius>
+    <Style x:Key="MaterialButtonStyle" TargetType="Button">
         <Setter Property="Height" Value="36" />
         <Setter Property="MinWidth" Value="76" />
         <Setter Property="Padding" Value="13,0" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Background" Value="{StaticResource ButtonBackground}" />
         <Setter Property="BorderBrush" Value="{StaticResource ButtonBorderBrush}" />
         <Setter Property="Foreground" Value="{StaticResource ButtonForeground}" />
         <Setter Property="VerticalAlignment" Value="Bottom" />
     </Style>
-    <Style x:Key="ConsoleToolButtonStyle" TargetType="Button" BasedOn="{StaticResource ConsoleButtonStyle}">
+    <Style x:Key="MaterialToolButtonStyle" TargetType="Button" BasedOn="{StaticResource MaterialButtonStyle}">
         <Setter Property="Height" Value="32" />
         <Setter Property="MinWidth" Value="54" />
         <Setter Property="Padding" Value="11,0" />
-        <Setter Property="CornerRadius" Value="5" />
-        <Setter Property="Background" Value="#172634" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Background" Value="#EDF1F8" />
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <DataTemplate x:Key="WorkspaceLabel">
         <TextBlock Text="{Binding}" FontSize="14" FontWeight="Normal" />
     </DataTemplate>
 </ResourceDictionary>
-)glass")
+)material")
                 .as<ResourceDictionary>();
         }
     }
@@ -215,9 +195,9 @@ namespace DigitalTwin::UI
         bar.InactiveForegroundColor(color(Muted));
         bar.ButtonBackgroundColor(color(Base));
         bar.ButtonForegroundColor(color(Ink));
-        bar.ButtonHoverBackgroundColor(color({255, 41, 62, 79}));
+        bar.ButtonHoverBackgroundColor(color(PrimaryContainer));
         bar.ButtonHoverForegroundColor(color(Ink));
-        bar.ButtonPressedBackgroundColor(color({255, 48, 80, 98}));
+        bar.ButtonPressedBackgroundColor(color({255, 210, 224, 249}));
         bar.ButtonPressedForegroundColor(color(Ink));
         bar.ButtonInactiveBackgroundColor(color(Base));
         bar.ButtonInactiveForegroundColor(color(Muted));
@@ -249,12 +229,12 @@ namespace DigitalTwin::UI
 
     void MainWindow::StyleOperationDialog(const ContentDialog& dialog)
     {
-        dialog.RequestedTheme(ElementTheme::Dark);
+        dialog.RequestedTheme(ElementTheme::Light);
         dialog.Background(SolidColorBrush(PanelSurface));
         dialog.Foreground(SolidColorBrush(Ink));
-        dialog.BorderBrush(Gradient(PanelRim, PanelEdge));
+        dialog.BorderBrush(SolidColorBrush(PanelEdge));
         dialog.BorderThickness({1, 1, 1, 1});
-        dialog.CornerRadius({11, 11, 11, 11});
+        dialog.CornerRadius({22, 22, 22, 22});
         dialog.DefaultButton(ContentDialogButton::Close);
 
         // 局部资源同时覆盖主窗口和工具窗口中的原生弹窗模板。
@@ -263,18 +243,16 @@ namespace DigitalTwin::UI
         {
             resources.Insert(winrt::box_value(key), SolidColorBrush(color));
         };
-        resources.Insert(
-            winrt::box_value(L"AccentButtonBackground"), Gradient(PrimaryTop, PrimaryBottom)
-        );
+        setBrush(L"AccentButtonBackground", Signal);
         setBrush(L"AccentButtonBackgroundPointerOver", PrimaryHover);
         setBrush(L"AccentButtonBackgroundPressed", PrimaryPressed);
-        setBrush(L"AccentButtonBorderBrush", PrimaryEdge);
-        setBrush(L"AccentButtonBorderBrushPointerOver", PrimaryEdge);
+        setBrush(L"AccentButtonBorderBrush", Signal);
+        setBrush(L"AccentButtonBorderBrushPointerOver", PrimaryHover);
         setBrush(L"AccentButtonForeground", PrimaryInk);
         setBrush(L"AccentButtonForegroundPointerOver", PrimaryInk);
         setBrush(L"AccentButtonForegroundPressed", PrimaryInk);
-        setBrush(L"ContentDialogSmokeFill", {174, 5, 11, 18});
-        setBrush(L"ContentDialogTopOverlay", {15, 111, 226, 238});
+        setBrush(L"ContentDialogSmokeFill", {98, 27, 34, 48});
+        setBrush(L"ContentDialogTopOverlay", {255, 248, 250, 254});
         setBrush(L"ContentDialogSeparatorBorderBrush", PanelEdge);
     }
 
@@ -308,9 +286,8 @@ namespace DigitalTwin::UI
     {
         auto border = RecessFrame(content);
         border.Padding({16, 16, 16, 16});
-        border.CornerRadius({11, 11, 11, 11});
-        border.Background(PanelGlass());
-        border.BorderBrush(Gradient(PanelRim, PanelEdge));
+        border.CornerRadius({20, 20, 20, 20});
+        border.Background(SolidColorBrush(PanelSurface));
         return border;
     }
 
@@ -387,7 +364,8 @@ namespace DigitalTwin::UI
         auto body = Scroll(Card(content));
         body.Padding({12, 12, 12, 12});
         body.Background(SolidColorBrush(Base));
-        body.RequestedTheme(ElementTheme::Dark);
+        body.RequestedTheme(ElementTheme::Light);
+        body.Resources().MergedDictionaries().Append(MaterialResources());
         return body;
     }
 
@@ -445,7 +423,9 @@ namespace DigitalTwin::UI
     )
     {
         Button button;
-        button.Style(root_.Resources().Lookup(winrt::box_value(L"ConsoleButtonStyle")).as<Style>());
+        button.Style(
+            root_.Resources().Lookup(winrt::box_value(L"MaterialButtonStyle")).as<Style>()
+        );
         button.Content(winrt::box_value(title));
         auto panel = Panel();
         panel.Children().Append(PopupHeading(title, symbol));
@@ -468,25 +448,25 @@ namespace DigitalTwin::UI
     )
     {
         Button button;
-        const auto key = appearance == CommandAppearance::Tool ? L"ConsoleToolButtonStyle"
-                                                               : L"ConsoleButtonStyle";
+        const auto key = appearance == CommandAppearance::Tool ? L"MaterialToolButtonStyle"
+                                                               : L"MaterialButtonStyle";
         button.Style(root_.Resources().Lookup(winrt::box_value(key)).as<Style>());
         button.Content(winrt::box_value(title));
         if (appearance == CommandAppearance::Primary || appearance == CommandAppearance::Stop)
         {
             const bool primary = appearance == CommandAppearance::Primary;
             const Color foreground = primary ? PrimaryInk : Alarm;
-            const Color hover = primary ? PrimaryHover : Color{255, 86, 47, 52};
-            const Color pressed = primary ? PrimaryPressed : Color{255, 56, 35, 41};
+            const Color hover = primary ? PrimaryHover : Color{255, 251, 218, 223};
+            const Color pressed = primary ? PrimaryPressed : Color{255, 246, 203, 211};
             if (primary)
             {
-                button.Background(Gradient(PrimaryTop, PrimaryBottom));
-                button.BorderBrush(SolidColorBrush(PrimaryEdge));
+                button.Background(SolidColorBrush(Signal));
+                button.BorderBrush(SolidColorBrush(Signal));
             }
             else
             {
-                button.Background(SolidColorBrush({255, 66, 40, 46}));
-                button.BorderBrush(SolidColorBrush({255, 137, 78, 83}));
+                button.Background(SolidColorBrush({255, 253, 231, 234}));
+                button.BorderBrush(SolidColorBrush({255, 247, 209, 216}));
             }
             button.Foreground(SolidColorBrush(foreground));
             for (const auto* state : {L"ButtonForegroundPointerOver", L"ButtonForegroundPressed"})
@@ -561,13 +541,13 @@ namespace DigitalTwin::UI
     void MainWindow::BuildLayout()
     {
         root_ = Grid();
-        root_.Resources().MergedDictionaries().Append(ConsoleResources());
+        root_.Resources().MergedDictionaries().Append(MaterialResources());
         root_.RowDefinitions().Append(RowDefinition());
         RowDefinition bottom;
         bottom.Height(GridLengthHelper::Auto());
         root_.RowDefinitions().Append(bottom);
-        root_.RequestedTheme(ElementTheme::Dark);
-        root_.Background(Gradient(Base, {255, 17, 32, 46}));
+        root_.RequestedTheme(ElementTheme::Light);
+        root_.Background(SolidColorBrush(Base));
 
         navigation_ = NavigationView();
         navigation_.IsSettingsVisible(false);
@@ -592,6 +572,7 @@ namespace DigitalTwin::UI
             NavigationViewItem item;
             item.Content(winrt::box_value(entry.first));
             item.Tag(winrt::box_value(entry.second));
+            item.CornerRadius({13, 13, 13, 13});
             FontIcon icon;
             icon.FontFamily(FontFamily(L"Segoe MDL2 Assets"));
             const std::map<std::wstring, std::wstring> icons = {
@@ -650,7 +631,7 @@ namespace DigitalTwin::UI
         Grid::SetColumn(mode, 1);
         footer.Children().Append(mode);
         Border statusBar;
-        statusBar.Background(SolidColorBrush(Base));
+        statusBar.Background(SolidColorBrush(PanelSurface));
         statusBar.BorderBrush(SolidColorBrush(PanelEdge));
         statusBar.BorderThickness({0, 1, 0, 0});
         statusBar.Child(footer);
@@ -722,8 +703,8 @@ namespace DigitalTwin::UI
             ResponsivePair(work, overview, 700, {3, GridUnitType::Star}, {2, GridUnitType::Star})
         );
         hero.Padding({24, 22, 24, 22});
-        hero.Background(Gradient({255, 25, 53, 70}, {255, 20, 33, 49}));
-        hero.BorderBrush(Gradient({255, 69, 129, 149}, PanelEdge));
+        hero.Background(SolidColorBrush(PrimaryContainer));
+        hero.BorderBrush(SolidColorBrush({255, 205, 220, 251}));
         panel.Children().Append(hero);
 
         auto vision = Panel();
@@ -790,6 +771,7 @@ namespace DigitalTwin::UI
         imageFocusToggle_.Content(winrt::box_value(L"放大视图"));
         imageFocusToggle_.FontSize(13);
         imageFocusToggle_.Height(36);
+        imageFocusToggle_.CornerRadius({18, 18, 18, 18});
         imageFocusToggle_.VerticalAlignment(VerticalAlignment::Bottom);
         ToolTipService::SetToolTip(
             imageFocusToggle_, winrt::box_value(L"临时收起图像工具和右侧面板")
@@ -1504,8 +1486,8 @@ namespace DigitalTwin::UI
         Grid::SetRow(thresholdBar, 1);
         layout.Children().Append(thresholdBar);
         Grid canvas;
-        canvas.Background(Gradient({255, 14, 27, 39}, {255, 9, 16, 25}));
-        canvas.CornerRadius({7, 7, 7, 7});
+        canvas.Background(SolidColorBrush(PreviewSurface));
+        canvas.CornerRadius({12, 12, 12, 12});
         previewImage_.Stretch(Stretch::Uniform);
         previewImage_.HorizontalAlignment(HorizontalAlignment::Center);
         previewImage_.VerticalAlignment(VerticalAlignment::Center);
