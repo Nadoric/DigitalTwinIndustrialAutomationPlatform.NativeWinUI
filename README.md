@@ -128,3 +128,9 @@ tools/robot_tcp_simulator.py  可选的外部机器人模拟器
 若安装了相邻的 `RobotVisionSortingTwin` 测试宿主，原生验证会通过随机命名管道启动隔离的真实沙盘状态机，验证两件入仓、驻留去重、预览、心跳、重复命令及执行中取消。该宿主属于独立沙盘项目，不是本应用运行依赖。WPF 参考项目只读，功能对照见 [WPF_PARITY.md](docs/WPF_PARITY.md)。
 
 YOLO C++ 推理源码来源及许可随 `Native/third_party/ultralytics` 保存，模型来源见 `models`；发布包包含相应许可证、模型、文档和无硬件样例。
+
+## 开源许可证
+
+本项目的原创程序代码采用 [GNU 通用公共许可证第 3 版](LICENSE)，仅适用第 3 版，SPDX 标识为 `GPL-3.0-only`。
+
+随附的 Ultralytics 推理代码和模型继续适用上游条款，见 [Ultralytics 许可证](Native/third_party/ultralytics/LICENSE)。其他第三方组件继续适用各自的许可证。
